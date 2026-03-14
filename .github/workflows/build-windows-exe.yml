@@ -1,0 +1,35 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:   # 手动触发
+  push:
+    paths:
+      - 'code/pcqi_monitor.py'   # 源文件变更时自动触发
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build EXE
+        working-directory: code
+        run: |
+          pyinstaller --onefile --windowed --name PCQI_Monitor pcqi_monitor.py
+
+      - name: Upload EXE as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PCQI_Monitor_Windows
+          path: code/dist/PCQI_Monitor.exe
+          retention-days: 30
